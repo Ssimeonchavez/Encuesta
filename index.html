@@ -356,8 +356,14 @@
           <button id="loadFileBtn" type="button" class="secondary-button">Importar JSON</button>
           <button id="saveDbBtn" type="button" class="secondary-button">Guardar local</button>
           <button id="exportBtn" type="button" class="primary-button">Exportar datos</button>
+          <input id="githubTokenInput" type="password" placeholder="Token GitHub (opcional)" style="width: 200px; margin: 0;" />
+          <button id="syncGithubBtn" type="button" class="primary-button">Sincronizar GitHub</button>
         </div>
         <input id="loadFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+        <div class="info-box" style="margin-top: 12px;">
+          <strong>📝 Para sincronizar con GitHub:</strong> Genera un token personal en tu perfil de GitHub (Settings > Developer settings > Personal access tokens) con permisos de <code>repo</code> y pégalo arriba. Luego presiona "Sincronizar GitHub".
+        </div>
 
         <div id="statisticsPanel" class="stats-grid"></div>
 
@@ -515,6 +521,8 @@
     const loadFileInput = document.getElementById('loadFileInput');
     const saveDbBtn = document.getElementById('saveDbBtn');
     const exportBtn = document.getElementById('exportBtn');
+    const syncGithubBtn = document.getElementById('syncGithubBtn');
+    const githubTokenInput = document.getElementById('githubTokenInput');
     const queryGender = document.getElementById('queryGender');
     const queryEducation = document.getElementById('queryEducation');
     const queryCandidate = document.getElementById('queryCandidate');
@@ -624,6 +632,64 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    async function syncDatabaseToGithub() {
+      const token = githubTokenInput.value.trim();
+      if (!token) {
+        alert('Por favor, ingresa tu token de GitHub.');
+        return;
+      }
+
+      const db = { candidates, responses };
+      const owner = 'Ssimeonchavez';
+      const repo = 'Encuesta';
+      const branch = 'main';
+      const path = 'data.json';
+
+      try {
+        // Obtener el SHA actual del archivo
+        const getFileResponse = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+
+        if (!getFileResponse.ok) {
+          throw new Error('No se pudo obtener el archivo actual.');
+        }
+
+        const fileData = await getFileResponse.json();
+        const currentSha = fileData.sha;
+
+        // Actualizar el archivo
+        const updateResponse = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Actualizar datos de encuesta - ${new Date().toLocaleString('es-ES')}`,
+            content: btoa(JSON.stringify(db, null, 2)),
+            sha: currentSha,
+            branch: branch
+          })
+        });
+
+        if (updateResponse.ok) {
+          alert('✅ Datos sincronizados con GitHub correctamente.');
+          githubTokenInput.value = '';
+        } else {
+          const errorData = await updateResponse.json();
+          alert('Error al sincronizar: ' + (errorData.message || 'Error desconocido'));
+        }
+      } catch (error) {
+        alert('Error al sincronizar con GitHub: ' + error.message);
+      }
     }
 
     function loadLocalDatabase() {
@@ -858,6 +924,7 @@ Respuestas filtradas:\n${JSON.stringify(filtered, null, 2)}`;
       saveDatabaseLocal();
     });
     exportBtn.addEventListener('click', exportDatabaseFile);
+    syncGithubBtn.addEventListener('click', syncDatabaseToGithub);
     runQueryBtn.addEventListener('click', renderQueryResults);
 
     geoBtn.addEventListener('click', () => {

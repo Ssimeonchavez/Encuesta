@@ -1,0 +1,21 @@
+{
+  "candidates": [
+    {
+      "name": "María Pérez",
+      "type": "regional"
+    },
+    {
+      "name": "Carlos Mendoza",
+      "type": "regional"
+    },
+    {
+      "name": "Ana Torres",
+      "type": "local"
+    },
+    {
+      "name": "Luis Rojas",
+      "type": "local"
+    }
+  ],
+  "responses": []
+}

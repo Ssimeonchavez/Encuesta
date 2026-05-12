@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta de Preferencia de Candidatos</title>
+  <style>
+    :root {
+      --bg: #f5f8ff;
+      --surface: #ffffff;
+      --primary: #1f3e72;
+      --primary-soft: #4a7cf3;
+      --accent: #ff9f43;
+      --text: #1f2d40;
+      --muted: #6b7b92;
+      --border: rgba(31, 62, 114, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top left, rgba(74, 124, 243, 0.18), transparent 34%),
+        radial-gradient(circle at right, rgba(255, 159, 67, 0.14), transparent 28%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 60px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .title-group {
+      max-width: 680px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2.1rem, 2.5vw, 3rem);
+      line-height: 1.04;
+      color: var(--primary);
+    }
+
+    p.lead {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 13px 20px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(31, 62, 114, 0.08);
+    }
+
+    .tab-button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 16px 40px rgba(31, 62, 114, 0.18);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 18px 50px rgba(30, 59, 115, 0.08);
+      padding: 28px;
+    }
+
+    .card + .card {
+      margin-top: 24px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    input[type='text'],
+    input[type='number'],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(31, 62, 114, 0.12);
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      font-size: 1rem;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-soft);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 4px rgba(74, 124, 243, 0.12);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      gap: 24px;
+    }
+
+    .field-row {
+      display: grid;
+      gap: 18px;
+    }
+
+    .inline {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .primary-button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .primary-button:hover {
+      background: #16305a;
+      transform: translateY(-1px);
+    }
+
+    .secondary-button {
+      background: transparent;
+      border: 1px solid rgba(31, 62, 114, 0.16);
+      color: var(--primary);
+      border-radius: 14px;
+      padding: 14px 20px;
+    }
+
+    .tag-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .candidate-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(31, 62, 114, 0.09);
+      background: #fbfcff;
+      align-items: center;
+    }
+
+    .candidate-label {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .candidate-label span {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(31, 62, 114, 0.08);
+      color: var(--primary);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .candidate-card button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .notice {
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(255, 206, 61, 0.12);
+      border: 1px solid rgba(255, 159, 67, 0.18);
+      color: #5f4f02;
+      margin-top: 8px;
+    }
+
+    .info-box {
+      background: rgba(31, 62, 114, 0.06);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .result {
+      white-space: pre-wrap;
+      background: #0b1220;
+      color: #dbeafe;
+      padding: 22px;
+      border-radius: 20px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      max-height: 420px;
+      overflow: auto;
+    }
+
+    .stats-grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    @media (min-width: 720px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-card {
+      background: rgba(31, 62, 114, 0.05);
+      border: 1px solid rgba(31, 62, 114, 0.12);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .stat-card strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .query-panel {
+      display: grid;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .query-panel .inline {
+      align-items: flex-end;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (min-width: 880px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title-group">
+        <h1>Encuesta de Preferencia de Candidatos</h1>
+        <p class="lead">Usa el panel de administrador para definir candidatos regionales y locales, luego abre la pestaña de encuesta para que los usuarios elijan su opción.</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-button active" data-tab="admin">Administrador</button>
+        <button class="tab-button" data-tab="survey">Encuesta</button>
+      </div>
+    </div>
+
+    <section id="admin" class="card">
+      <h2>Panel administrador</h2>
+      <p class="lead">Agrega cada candidato con su categoría. Los encuestados solo verán las opciones que agregues aquí.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="candidateName">Nombre del candidato</label>
+          <input id="candidateName" type="text" placeholder="Ej. María Pérez" />
+        </div>
+        <div>
+          <label for="candidateType">Tipo de candidatura</label>
+          <select id="candidateType">
+            <option value="">Selecciona tipo</option>
+            <option value="regional">Gobierno regional</option>
+            <option value="local">Gobierno local</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="inline" style="margin-top: 4px;">
+        <button id="addCandidateBtn" class="primary-button">Agregar candidato</button>
+      </div>
+
+      <div class="info-box" style="margin-top: 24px;">
+        <strong>Nota:</strong> al agregar un candidato, se genera inmediatamente en el formulario de encuesta correspondiente.
+      </div>
+
+      <ul id="candidateList" class="tag-list"></ul>
+
+      <div class="card" style="margin-top: 24px;">
+        <h2>Base de datos y consultas</h2>
+        <p class="lead">Carga candidatos desde el archivo JSON, guarda los cambios en el navegador y haz consultas estadísticas con los resultados.</p>
+
+        <div class="inline">
+          <button id="loadDbBtn" type="button" class="secondary-button">Cargar JSON</button>
+          <button id="loadFileBtn" type="button" class="secondary-button">Importar JSON</button>
+          <button id="saveDbBtn" type="button" class="secondary-button">Guardar local</button>
+          <button id="exportBtn" type="button" class="primary-button">Exportar datos</button>
+        </div>
+        <input id="loadFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+        <div id="statisticsPanel" class="stats-grid"></div>
+
+        <div class="query-panel">
+          <div class="grid-2">
+            <div>
+              <label for="queryGender">Filtrar por género</label>
+              <select id="queryGender">
+                <option value="">Todos los géneros</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Masculino">Masculino</option>
+                <option value="No binario">No binario</option>
+                <option value="Prefiero no decir">Prefiero no decir</option>
+              </select>
+            </div>
+            <div>
+              <label for="queryEducation">Filtrar por instrucción</label>
+              <select id="queryEducation">
+                <option value="">Todos los niveles</option>
+                <option value="Primaria">Primaria</option>
+                <option value="Secundaria">Secundaria</option>
+                <option value="Técnico">Técnico</option>
+                <option value="Universitario">Universitario</option>
+                <option value="Posgrado">Posgrado</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="queryCandidate">Filtrar por candidato</label>
+              <select id="queryCandidate">
+                <option value="">Todos los candidatos</option>
+              </select>
+            </div>
+            <div>
+              <label for="queryType">Tipo de candidato</label>
+              <select id="queryType">
+                <option value="">Todos los tipos</option>
+                <option value="regional">Regional</option>
+                <option value="local">Local</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="queryAgeMin">Edad mínima</label>
+              <input id="queryAgeMin" type="number" min="0" placeholder="14" />
+            </div>
+            <div>
+              <label for="queryAgeMax">Edad máxima</label>
+              <input id="queryAgeMax" type="number" min="0" placeholder="120" />
+            </div>
+          </div>
+
+          <button id="runQueryBtn" type="button" class="primary-button">Consultar respuestas</button>
+        </div>
+
+        <div id="queryResult" class="result">Las consultas aparecerán aquí.</div>
+      </div>
+    </section>
+
+    <section id="survey" class="card hidden">
+      <h2>Panel de encuesta</h2>
+      <p class="lead">Aquí los encuestados marcan sus opciones de candidato regional y local. Solo aparecen las opciones definidas por el administrador.</p>
+
+      <form id="surveyForm">
+        <div class="grid-2">
+          <div>
+            <label for="age">Edad</label>
+            <input id="age" type="number" min="14" max="120" placeholder="Ej. 35" required />
+          </div>
+          <div>
+            <label for="gender">Género</label>
+            <select id="gender" required>
+              <option value="">Selecciona género</option>
+              <option value="Femenino">Femenino</option>
+              <option value="Masculino">Masculino</option>
+              <option value="No binario">No binario</option>
+              <option value="Prefiero no decir">Prefiero no decir</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="education">Grado de instrucción</label>
+        <select id="education" required>
+          <option value="">Selecciona grado de instrucción</option>
+          <option value="Primaria">Primaria</option>
+          <option value="Secundaria">Secundaria</option>
+          <option value="Técnico">Técnico</option>
+          <option value="Universitario">Universitario</option>
+          <option value="Posgrado">Posgrado</option>
+          <option value="Otro">Otro</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label for="regionalCandidate">Candidato a gobierno regional</label>
+            <select id="regionalCandidate" required>
+              <option value="">Selecciona candidato regional</option>
+            </select>
+          </div>
+          <div>
+            <label for="localCandidate">Candidato a gobierno local</label>
+            <select id="localCandidate" required>
+              <option value="">Selecciona candidato local</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="location">Localización</label>
+            <textarea id="location" placeholder="Ciudad, distrito, dirección aproximada" required></textarea>
+          </div>
+          <div class="field-row">
+            <label>Ubicación automática</label>
+            <div class="inline">
+              <button id="geoBtn" type="button" class="secondary-button">Obtener ubicación actual</button>
+              <span id="locationInfo" style="font-size:0.96rem; color:#475569;"></span>
+            </div>
+            <div class="notice">No se requiere API externa. Esto usa la geolocalización del navegador.</div>
+          </div>
+        </div>
+
+        <button type="submit" class="primary-button">Enviar encuesta</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Resultado de la encuesta</h2>
+      <div id="output" class="result">Aquí se mostrará la información enviada.</div>
+    </section>
+  </div>
+
+  <script>
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const adminSection = document.getElementById('admin');
+    const surveySection = document.getElementById('survey');
+    const candidateNameInput = document.getElementById('candidateName');
+    const candidateTypeSelect = document.getElementById('candidateType');
+    const addCandidateBtn = document.getElementById('addCandidateBtn');
+    const candidateListEl = document.getElementById('candidateList');
+    const regionalSelect = document.getElementById('regionalCandidate');
+    const localSelect = document.getElementById('localCandidate');
+    const surveyForm = document.getElementById('surveyForm');
+    const output = document.getElementById('output');
+    const geoBtn = document.getElementById('geoBtn');
+    const locationInfo = document.getElementById('locationInfo');
+    const locationField = document.getElementById('location');
+    const loadDbBtn = document.getElementById('loadDbBtn');
+    const loadFileBtn = document.getElementById('loadFileBtn');
+    const loadFileInput = document.getElementById('loadFileInput');
+    const saveDbBtn = document.getElementById('saveDbBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const queryGender = document.getElementById('queryGender');
+    const queryEducation = document.getElementById('queryEducation');
+    const queryCandidate = document.getElementById('queryCandidate');
+    const queryType = document.getElementById('queryType');
+    const queryAgeMin = document.getElementById('queryAgeMin');
+    const queryAgeMax = document.getElementById('queryAgeMax');
+    const runQueryBtn = document.getElementById('runQueryBtn');
+    const queryResult = document.getElementById('queryResult');
+    const statisticsPanel = document.getElementById('statisticsPanel');
+
+    const dataFile = './data.json';
+    const defaultDb = {
+      candidates: [
+        { name: 'María Pérez', type: 'regional' },
+        { name: 'Carlos Mendoza', type: 'regional' },
+        { name: 'Ana Torres', type: 'local' },
+        { name: 'Luis Rojas', type: 'local' }
+      ],
+      responses: []
+    };
+    let candidates = [];
+    let responses = [];
+
+    function switchTab(tab) {
+      tabButtons.forEach((button) => {
+        button.classList.toggle('active', button.dataset.tab === tab);
+      });
+      adminSection.classList.toggle('hidden', tab !== 'admin');
+      surveySection.classList.toggle('hidden', tab !== 'survey');
+    }
+
+    tabButtons.forEach((button) => {
+      button.addEventListener('click', () => switchTab(button.dataset.tab));
+    });
+
+    function renderCandidates() {
+      candidateListEl.innerHTML = '';
+      const regional = candidates.filter((c) => c.type === 'regional');
+      const local = candidates.filter((c) => c.type === 'local');
+
+      const renderCategory = (items, label) => {
+        if (!items.length) return;
+        const title = document.createElement('li');
+        title.style.fontWeight = '700';
+        title.style.color = '#334155';
+        title.style.marginTop = '12px';
+        title.textContent = label;
+        candidateListEl.appendChild(title);
+
+        items.forEach((candidate, index) => {
+          const li = document.createElement('li');
+          li.className = 'candidate-card';
+          li.innerHTML = `
+            <div class="candidate-label">
+              <span>${candidate.name}</span>
+              <span class="pill">${candidate.type === 'regional' ? 'Regional' : 'Local'}</span>
+            </div>
+            <button type="button" data-index="${index}" data-type="${candidate.type}" aria-label="Eliminar candidato">×</button>
+          `;
+          candidateListEl.appendChild(li);
+        });
+      };
+
+      renderCategory(regional, 'Candidatos regionales');
+      renderCategory(local, 'Candidatos locales');
+      updateCandidateOptions();
+    }
+
+    function updateCandidateOptions() {
+      regionalSelect.innerHTML = '<option value="">Selecciona candidato regional</option>';
+      localSelect.innerHTML = '<option value="">Selecciona candidato local</option>';
+      queryCandidate.innerHTML = '<option value="">Todos los candidatos</option>';
+
+      candidates.forEach((candidate) => {
+        const option = document.createElement('option');
+        option.value = candidate.name;
+        option.textContent = candidate.name;
+
+        const queryOption = document.createElement('option');
+        queryOption.value = candidate.name;
+        queryOption.textContent = `${candidate.name} (${candidate.type === 'regional' ? 'Regional' : 'Local'})`;
+
+        if (candidate.type === 'regional') {
+          regionalSelect.appendChild(option);
+        } else {
+          localSelect.appendChild(option);
+        }
+        queryCandidate.appendChild(queryOption);
+      });
+    }
+
+    function saveDatabaseLocal() {
+      const db = { candidates, responses };
+      localStorage.setItem('encuestaDB', JSON.stringify(db));
+      alert('Datos guardados en el navegador.');
+      renderStatistics();
+    }
+
+    function exportDatabaseFile() {
+      const db = { candidates, responses };
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'encuesta-database.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function loadLocalDatabase() {
+      const stored = localStorage.getItem('encuestaDB');
+      if (!stored) return false;
+      try {
+        const db = JSON.parse(stored);
+        candidates = Array.isArray(db.candidates) ? db.candidates : [];
+        responses = Array.isArray(db.responses) ? db.responses : [];
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function loadJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const db = JSON.parse(reader.result);
+          candidates = Array.isArray(db.candidates) ? db.candidates : [];
+          responses = Array.isArray(db.responses) ? db.responses : [];
+          renderCandidates();
+          renderStatistics();
+          alert('Datos cargados desde el archivo JSON.');
+        } catch (error) {
+          alert('JSON no válido: ' + error.message);
+        }
+      };
+      reader.onerror = () => {
+        alert('No se pudo leer el archivo JSON.');
+      };
+      reader.readAsText(file);
+    }
+
+    function loadJsonDatabase() {
+      fetch(dataFile)
+        .then((response) => {
+          if (!response.ok) throw new Error('No se pudo obtener el archivo.');
+          return response.json();
+        })
+        .then((db) => {
+          candidates = Array.isArray(db.candidates) ? db.candidates : [];
+          responses = Array.isArray(db.responses) ? db.responses : [];
+          renderCandidates();
+          renderStatistics();
+          alert('Datos cargados desde data.json.');
+        })
+        .catch((error) => {
+          console.warn('Carga JSON falló:', error);
+          alert('No se pudo cargar data.json directamente. Usando candidatos predeterminados.');
+          if (!loadLocalDatabase()) {
+            candidates = [...defaultDb.candidates];
+            responses = [...defaultDb.responses];
+          }
+          renderCandidates();
+          renderStatistics();
+        });
+    }
+
+    function calculateStats() {
+      const total = responses.length;
+      const ageSum = responses.reduce((sum, item) => sum + Number(item.edad || 0), 0);
+      const avgAge = total ? (ageSum / total).toFixed(1) : 0;
+
+      const countBy = (items, field) =>
+        items.reduce((acc, item) => {
+          const key = item[field] || 'Sin dato';
+          acc[key] = (acc[key] || 0) + 1;
+          return acc;
+        }, {});
+
+      const genderCounts = countBy(responses, 'genero');
+      const educationCounts = countBy(responses, 'instruccion');
+      const regionalVotes = countBy(responses, 'candidato_regional');
+      const localVotes = countBy(responses, 'candidato_local');
+
+      return { total, avgAge, genderCounts, educationCounts, regionalVotes, localVotes };
+    }
+
+    function formatCounts(counts) {
+      return Object.keys(counts)
+        .map((key) => `${key}: ${counts[key]}`)
+        .join('\n');
+    }
+
+    function renderStatistics() {
+      const stats = calculateStats();
+      statisticsPanel.innerHTML = `
+        <div class="stat-card">
+          <strong>Total de respuestas</strong>
+          <div>${stats.total}</div>
+        </div>
+        <div class="stat-card">
+          <strong>Edad promedio</strong>
+          <div>${stats.total ? stats.avgAge : 'N/A'}</div>
+        </div>
+        <div class="stat-card">
+          <strong>Distribución por género</strong>
+          <div>${stats.total ? formatCounts(stats.genderCounts) : 'Sin datos'}</div>
+        </div>
+        <div class="stat-card">
+          <strong>Distribución por instrucción</strong>
+          <div>${stats.total ? formatCounts(stats.educationCounts) : 'Sin datos'}</div>
+        </div>
+        <div class="stat-card">
+          <strong>Votos por candidato regional</strong>
+          <div>${stats.total ? formatCounts(stats.regionalVotes) : 'Sin datos'}</div>
+        </div>
+        <div class="stat-card">
+          <strong>Votos por candidato local</strong>
+          <div>${stats.total ? formatCounts(stats.localVotes) : 'Sin datos'}</div>
+        </div>
+      `;
+    }
+
+    function filterResponses() {
+      const gender = queryGender.value;
+      const education = queryEducation.value;
+      const candidate = queryCandidate.value;
+      const type = queryType.value;
+      const minAge = Number(queryAgeMin.value);
+      const maxAge = Number(queryAgeMax.value);
+
+      const filtered = responses.filter((item) => {
+        if (gender && item.genero !== gender) return false;
+        if (education && item.instruccion !== education) return false;
+        if (candidate && item.candidato_regional !== candidate && item.candidato_local !== candidate) return false;
+        if (type && ((type === 'regional' && item.candidato_regional !== candidate && !candidate) || (type === 'local' && item.candidato_local !== candidate && !candidate))) {
+          // If type filter is selected and candidate is not specifically chosen, keep all for that type.
+        }
+        if (minAge && Number(item.edad) < minAge) return false;
+        if (maxAge && Number(item.edad) > maxAge) return false;
+        return true;
+      });
+
+      return filtered;
+    }
+
+    function renderQueryResults() {
+      const filtered = filterResponses();
+      const summary = {
+        total: filtered.length,
+        byGender: filtered.reduce((acc, item) => {
+          acc[item.genero] = (acc[item.genero] || 0) + 1;
+          return acc;
+        }, {}),
+        byEducation: filtered.reduce((acc, item) => {
+          acc[item.instruccion] = (acc[item.instruccion] || 0) + 1;
+          return acc;
+        }, {}),
+      };
+
+      queryResult.textContent = `Resultados de la consulta:\n
+Total: ${summary.total}\n
+Género:\n${formatCounts(summary.byGender)}\n
+Instrucción:\n${formatCounts(summary.byEducation)}\n
+Respuestas filtradas:\n${JSON.stringify(filtered, null, 2)}`;
+    }
+
+    addCandidateBtn.addEventListener('click', () => {
+      const name = candidateNameInput.value.trim();
+      const type = candidateTypeSelect.value;
+
+      if (!name) {
+        alert('Ingresa el nombre del candidato.');
+        return;
+      }
+      if (!type) {
+        alert('Selecciona el tipo de candidatura.');
+        return;
+      }
+      if (candidates.some((item) => item.name.toLowerCase() === name.toLowerCase() && item.type === type)) {
+        alert('Este candidato ya fue agregado en esta categoría.');
+        return;
+      }
+
+      candidates.push({ name, type });
+      persistDatabase();
+      candidateNameInput.value = '';
+      candidateTypeSelect.value = '';
+      renderCandidates();
+    });
+
+    candidateListEl.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-index]');
+      if (!button) return;
+      const index = Number(button.dataset.index);
+      const type = button.dataset.type;
+      const list = candidates.filter((candidate) => candidate.type === type);
+      const candidateToRemove = list[index];
+      if (!candidateToRemove) return;
+      const removeIndex = candidates.findIndex((candidate) => candidate.name === candidateToRemove.name && candidate.type === type);
+      if (removeIndex !== -1) {
+        candidates.splice(removeIndex, 1);
+        renderCandidates();
+      }
+    });
+
+    surveyForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = {
+        edad: document.getElementById('age').value,
+        genero: document.getElementById('gender').value,
+        instruccion: document.getElementById('education').value,
+        candidato_regional: regionalSelect.value,
+        candidato_local: localSelect.value,
+        localizacion: locationField.value,
+        fecha: new Date().toISOString(),
+      };
+      responses.push(data);
+      persistDatabase();
+      renderStatistics();
+      output.textContent = `Encuesta enviada con éxito:\n${JSON.stringify(data, null, 2)}`;
+      surveyForm.reset();
+      locationInfo.textContent = '';
+    });
+
+    function persistDatabase() {
+      const db = { candidates, responses };
+      localStorage.setItem('encuestaDB', JSON.stringify(db));
+    }
+
+    loadDbBtn.addEventListener('click', loadJsonDatabase);
+    loadFileBtn.addEventListener('click', () => loadFileInput.click());
+    loadFileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) loadJsonFile(file);
+      event.target.value = '';
+    });
+    saveDbBtn.addEventListener('click', () => {
+      saveDatabaseLocal();
+    });
+    exportBtn.addEventListener('click', exportDatabaseFile);
+    runQueryBtn.addEventListener('click', renderQueryResults);
+
+    geoBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        alert('La geolocalización no está disponible en este navegador.');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          const text = `Latitud: ${latitude.toFixed(5)}, Longitud: ${longitude.toFixed(5)}`;
+          locationField.value = text;
+          locationInfo.textContent = 'Ubicación actual capturada con éxito.';
+        },
+        (error) => {
+          alert('No se pudo obtener la ubicación: ' + error.message);
+        },
+      );
+    });
+
+    if (!loadLocalDatabase()) {
+      loadJsonDatabase();
+    } else {
+      renderCandidates();
+      renderStatistics();
+    }
+  </script>
+</body>
+</html>
